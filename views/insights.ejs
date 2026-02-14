@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insights - FinanceTracker</title>
+    <link rel="stylesheet" href="transactionStyle.css">
+    <style>
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #3b82f6;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .insight-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .insight-card.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .insight-card.success {
+            border-left-color: #10b981;
+        }
+
+        .insight-card.danger {
+            border-left-color: #ef4444;
+        }
+
+        .insight-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .insight-card h3 {
+            font-size: 18px;
+            color: #1e3a8a;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .insight-card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .insight-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin: 15px 0;
+        }
+
+        .insight-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .insight-badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .insight-badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .insight-badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .insights-section-title {
+            font-size: 22px;
+            color: #1e3a8a;
+            font-weight: 600;
+            margin: 35px 0 25px 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0f2fe;
+        }
+
+        .tip-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tip-list li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .tip-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">FinanceTracker</div>
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 1rem;">
+            <span style="color: white;"><%=name%></span>
+            <a href="/logout" class="btn btn-outline-light btn-sm" style="border: 1px solid white; color: white; padding: 0.375rem 0.75rem; text-decoration: none; font-size: 14px; border-radius: 4px; background: transparent; cursor: pointer; transition: all 0.3s ease;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="nav-menu">
+                <a href="/dashboard" class="nav-item">Dashboard</a>
+                <a href="/transactions" class="nav-item">Transactions</a>
+                <a href="/reports" class="nav-item">Reports</a>
+                <a href="/insights" class="nav-item active">Insights</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header with Date Range -->
+            <header class="header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="page-title">Financial Insights & Suggestions</h2>
+                <div style="background: #f8f9fa; padding: 10px 18px; border-radius: 6px; font-size: 13px; color: #666; border-left: 4px solid #3b82f6; white-space: nowrap;">
+                    📊 <strong>Period:</strong> <% if(dateRange) { %><%= dateRange %><% } else { %>No transactions<% } %>
+                </div>
+            </header>
+
+            <!-- Key Metrics -->
+            <div class="summary-section">
+                <div class="summary-card">
+                    <div class="card-top-border income"></div>
+                    <h3>TOTAL INCOME</h3>
+                    <p class="amount income-text">₹<%=data.totalIncome.toLocaleString("en-IN")%></p>
+                </div>
+                <div class="summary-card">
+                    <div class="card-top-border expense"></div>
+                    <h3>TOTAL EXPENSES</h3>
+                    <p class="amount expense-text">₹<%=data.totalExpenses.toLocaleString("en-IN")%></p>
+                </div>
+                <div class="summary-card">
+                    <div class="card-top-border neutral"></div>
+                    <h3>SAVINGS RATE</h3>
+                    <p class="amount"><%=data.savingsRate%>%</p>
+                </div>
+            </div>
+
+            <!-- Insights Cards -->
+            <h2 class="insights-section-title">💡 Smart Insights</h2>
+            <div class="insights-grid">
+                <!-- Top Spending Category -->
+                <div class="insight-card warning">
+                    <div class="insight-icon">📊</div>
+                    <h3>Top Spending Category</h3>
+                    <p>Your highest expense category</p>
+                    <div class="insight-value"><%=data.topSpendingCategory !== "N/A" ? data.topSpendingCategory : "No Data"%></div>
+                    <% if(data.topSpendingAmount && data.topSpendingAmount > 0) { %>
+                        <p style="margin: 0; color: #92400e;">₹<%=data.topSpendingAmount.toLocaleString("en-IN")%> spent</p>
+                        <% if(data.totalExpenses > 0) { %>
+                            <span class="insight-badge warning" style="margin-top: 10px;"><%=((data.topSpendingAmount / data.totalExpenses) * 100).toFixed(1)%>% of total</span>
+                        <% } %>
+                    <% } else { %>
+                        <p style="margin: 0; color: #92400e;">No spending data</p>
+                    <% } %>
+                </div>
+
+                <!-- Average Transaction -->
+                <div class="insight-card">
+                    <div class="insight-icon">💰</div>
+                    <h3>Average Transaction</h3>
+                    <p>Mean amount per transaction</p>
+                    <div class="insight-value">₹<%=data.avgTransaction.toLocaleString("en-IN")%></div>
+                    <p style="margin: 0; color: #64748b;">Based on <%=data.totalTransactions%> transactions</p>
+                </div>
+
+                <!-- Monthly Burn Rate -->
+                <div class="insight-card">
+                    <div class="insight-icon">🔥</div>
+                    <h3>Monthly Burn Rate</h3>
+                    <p>Average daily spending</p>
+                    <div class="insight-value">₹<%=data.dailyBurnRate.toLocaleString("en-IN")%></div>
+                    <p style="margin: 0; color: #64748b;">₹<%=(data.dailyBurnRate * 30).toLocaleString("en-IN")%> per month</p>
+                </div>
+
+                <!-- Highest Single Transaction -->
+                <div class="insight-card danger">
+                    <div class="insight-icon">📈</div>
+                    <h3>Largest Expense</h3>
+                    <p>Your biggest single transaction</p>
+                    <div class="insight-value">₹<%=data.maxTransaction.toLocaleString("en-IN")%></div>
+                    <p style="margin: 0; color: #991b1b;">Category: <%=data.maxTransactionCategory%></p>
+                </div>
+
+                <!-- Bank with Most Transactions -->
+                <div class="insight-card">
+                    <div class="insight-icon">🏦</div>
+                    <h3>Most Active Bank</h3>
+                    <p>Bank with most transactions</p>
+                    <div class="insight-value"><%=data.primaryBank !== "N/A" ? data.primaryBank : "No Data"%></div>
+                    <% if(data.primaryBankCount && data.primaryBankCount > 0) { %>
+                        <p style="margin: 0; color: #64748b;"><%=data.primaryBankCount%> transactions recorded</p>
+                    <% } else { %>
+                        <p style="margin: 0; color: #64748b;">No transactions</p>
+                    <% } %>
+                </div>
+
+                <!-- Income vs Expenses Ratio -->
+                <div class="insight-card success">
+                    <div class="insight-icon">⚖️</div>
+                    <h3>Financial Health</h3>
+                    <p>Income to Expense Ratio</p>
+                    <div class="insight-value"><%=data.incomeToExpenseRatio%>:1</div>
+                    <% if(data.incomeToExpenseRatio > 2) { %>
+                        <p style="margin: 0; color: #065f46;">✓ Excellent financial health!</p>
+                    <% } else if(data.incomeToExpenseRatio > 1.5) { %>
+                        <p style="margin: 0; color: #065f46;">✓ Good financial position</p>
+                    <% } else { %>
+                        <p style="margin: 0; color: #991b1b;">⚠ Review spending patterns</p>
+                    <% } %>
+                </div>
+
+                <!-- Credit Score Card -->
+                <div class="insight-card" style="border-left-color: <%=data.creditGradeColor%>">
+                    <div class="insight-icon"><%=data.creditEmoji%></div>
+                    <h3>Credit Score (Estimate)</h3>
+                    <p>Your financial health rating</p>
+                    <div class="insight-value"><%=data.creditScore%>/900</div>
+                    <p style="margin: 0; font-weight: 600; color: <%=data.creditGradeColor%>"><%=data.creditGrade%></p>
+                    <span class="insight-badge" style="background-color: <%=data.creditGradeColor%>; color: white; margin-top: 10px;">
+                        Based on spending & payment patterns
+                    </span>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <h2 class="insights-section-title">💡 Recommendations for You</h2>
+            <div class="insights-grid">
+                <div class="insight-card success">
+                    <div class="insight-icon">🎯</div>
+                    <h3>Spending Optimization</h3>
+                    <ul class="tip-list">
+                        <li>Review <%=data.topSpendingCategory%> expenses - largest category</li>
+                        <li>Set a budget for variable expenses</li>
+                        <li>Track discretionary spending weekly</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">💳</div>
+                    <h3>Payment Methods</h3>
+                    <ul class="tip-list">
+                        <li>Consolidate payments across fewer banks</li>
+                        <li>Use credit cards for cashback/rewards</li>
+                        <li>Monitor UPI transfer limits</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">🏦</div>
+                    <h3>Financial Planning</h3>
+                    <ul class="tip-list">
+                        <li>Build emergency fund of 3-6 months</li>
+                        <li>Allocate <%=Math.min(20, Math.max(10, 100 - (data.savingsRate || 0)))%>% to savings</li>
+                        <li>Review insurance coverage regularly</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">📱</div>
+                    <h3>Category Insights</h3>
+                    <ul class="tip-list">
+                        <li>Personal transfers account for bulk of activity</li>
+                        <li>Review recurring subscriptions</li>
+                        <li>Negotiate utility bill rates</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Additional Analysis -->
+            <h2 class="insights-section-title">📈 Performance Analysis</h2>
+            <div class="summary-section" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="insight-card">
+                    <h3>Monthly Trend</h3>
+                    <p>Your spending pattern over time:</p>
+                    <div style="margin-top: 15px; padding: 15px; background: #f0f9ff; border-radius: 8px;">
+                        <% if(data.monthlyTrend === 'increasing') { %>
+                            <p style="color: #ef4444; margin: 0; font-weight: 600;">⚠ Spending is increasing</p>
+                        <% } else if(data.monthlyTrend === 'stable') { %>
+                            <p style="color: #3b82f6; margin: 0; font-weight: 600;">✓ Spending is stable</p>
+                        <% } else { %>
+                            <p style="color: #10b981; margin: 0; font-weight: 600;">✓ Spending is decreasing</p>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <h3>Savings Potential</h3>
+                    <p>Monthly savings opportunity:</p>
+                    <div style="margin-top: 15px; padding: 15px; background: #f0fdf4; border-radius: 8px;">
+                        <% if(data.monthlySavingsPotential && data.monthlySavingsPotential > 0) { %>
+                            <p style="font-size: 24px; color: #10b981; margin: 0; font-weight: 600;">₹<%=data.monthlySavingsPotential.toLocaleString("en-IN")%></p>
+                            <p style="margin: 5px 0 0 0; color: #65a30d;">If you reduce top spending by 20%</p>
+                        <% } else { %>
+                            <p style="font-size: 24px; color: #10b981; margin: 0; font-weight: 600;">₹0</p>
+                            <p style="margin: 5px 0 0 0; color: #65a30d;">No spending data available</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Items -->
+            <h2 class="insights-section-title">✅ Quick Actions</h2>
+            <div class="insights-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                <a href="/reports" style="text-decoration: none;">
+                    <button style="padding: 20px; width: 100%; background: linear-gradient(135deg, #3b82f6, #1e40af); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                        📊 View Detailed Report
+                    </button>
+                </a>
+                <a href="/transactions" style="text-decoration: none;">
+                    <button style="padding: 20px; width: 100%; background: linear-gradient(135deg, #10b981, #047857); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                        🎯 Manage Transactions
+                    </button>
+                </a>
+                <button onclick="window.print()" style="padding: 20px; width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                    💡 Print/Export
+                </button>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

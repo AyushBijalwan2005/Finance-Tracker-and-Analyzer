@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1">
+      <script src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js'></script>
+    <title>Finance Tracker Dashboard</title>
+    <link rel="stylesheet" href="/dashboardStyle.css">
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 ">
+    <a class="navbar-brand fw-bold" href="#">FinanceTracker</a>
+  <div class="ms-auto d-flex align-items-center">
+  <!-- Demo Profile Photo & Username -->
+  <div class="d-flex align-items-center text-white">
+    <span class="d-none d-md-inline fw-medium"><%=name%></span>
+  </div>
+</div>
+</nav>
+<!-- Main Content -->
+<div class="container-fluid col-md-10 p-4 main-content">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="#">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/transactions">Transactions</a></li>
+                <li class="nav-item"><a class="nav-link" href="/reports">Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Insights</a></li>
+            </ul>
+        </div>
+
+        <!-- Dashboard Area -->
+        <div class="col-md-10 p-4">
+            <h4 class="mb-4">Welcome to your Dashboard !<%= name %></h4>
+            <% if(success){ %>
+      <div class="alert alert-success" role="alert">
+       PDF Uploaded Successfully!!
+      </div>
+             <% }%>
+            <!-- Cards -->
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h6>Total Income</h6>
+                            <h4>₹<%=result.income.toLocaleString("en-IN")%></h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h6>Total Expenses</h6>
+                            <h4>₹₹<%=result.expense.toLocaleString("en-IN")%></h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h6>Savings</h6>
+                            <h4>₹₹<%=(result.income-result.expense).toLocaleString("en-IN")%></h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h6>Credit Score (Estimate)</h6>
+                            <h4>—</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<div class="charts-section">
+            <h2 class="section-title">Visual Insights</h2>
+            
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showChart('incomeExpense')">Income vs Expense</button>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title" id="chartTitle">Income vs Expenses</div>
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+            <!-- Upload Section -->
+            <div class="card mt-5">
+    <div class="card-body">
+        <h5 class="mb-3">Upload Bank Statement</h5>
+        <p class="text-muted mb-4">
+            Upload your bank statement in PDF format to analyze your expenses
+        </p>
+
+        <form action="/dashboard" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <input 
+                    type="file" 
+                    class="form-control" 
+                    name="bank_statement_pdf" 
+                    accept=".pdf"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Upload & Analyze
+            </button>
+        </form>
+    </div>
+</div>
+<script>
+        window.reportData = <%- JSON.stringify(result) %>;
+    </script>
+<script src="script.js"></script>
+</body>
+</html>

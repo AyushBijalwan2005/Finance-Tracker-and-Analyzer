@@ -1,0 +1,41 @@
+body {
+    background-color: #f8fafc;
+}
+
+.sidebar {
+    min-height: 100vh;
+    background-color: #f1f5f9;
+    padding-top: 20px;
+}
+
+.sidebar .nav-link {
+    color: #334155;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.sidebar .nav-link.active {
+    background-color: #e2e8f0;
+    border-radius: 5px;
+}
+
+.dashboard-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.dashboard-card h6 {
+    color: #64748b;
+}
+
+.dashboard-card h4 {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.upload-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}

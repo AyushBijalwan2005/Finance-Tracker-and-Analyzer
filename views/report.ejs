@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js'></script>
+    <title>FinanceTracker - Reports Insights</title>
+    <link rel="stylesheet" href="styleReports.css">
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>FinanceTracker</h1>
+            <p>Reports & Insights</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.1); padding: 12px 20px; border-radius: 6px; font-size: 13px; color: rgba(255,255,255,0.9); border-left: 4px solid #4CAF50; align-self: center; white-space: nowrap;">
+            📊 <strong>Data Period:</strong> <% if(dateRange) { %><%= dateRange %><% } else { %>No transactions<% } %>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Stats Cards matching your screenshot -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value total-income">₹<%=result.income.toLocaleString("en-IN")%></div>
+                <div class="stat-label">Total Income</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value total-expense">₹<%=result.expense.toLocaleString("en-IN")%></div>
+                <div class="stat-label">Total Expenses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value savings">₹<%=(result.income - result.expense).toLocaleString("en-IN")%></div>
+                <div class="stat-label">Savings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value credit-estimate" style="color: <%=creditGradeColor || '#666'%>">
+                    <%=creditScore || 0%>/900 <span style="font-size: 20px; margin-left: 5px;"><%=creditEmoji || '—'%></span>
+                </div>
+                <div class="stat-label">Credit Score: <%=creditGrade || 'N/A'%></div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <h2 class="section-title">Visual Insights</h2>
+            
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showChart('incomeExpense')">Income vs Expense</button>
+                <button class="nav-tab " onclick="showChart('expenseCategoryChart')">Expense Categories</button>
+                <button class="nav-tab " onclick="showChart('incomeCategoryChart')">Income Categories</button>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title" id="chartTitle">Income vs Expenses</div>
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+                
+                <div class="chart-container" style="display: none;">
+                    <div class="chart-title">Expense Categories</div>
+                    <canvas id="expenseCategoryChart"></canvas>
+                </div>
+                
+                <div class="chart-container" style="display: none;">
+                    <div class="chart-title">Income Categories</div>
+                    <canvas id="incomeCategoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.reportData = <%- JSON.stringify(result) %>;
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

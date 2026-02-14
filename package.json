@@ -1,0 +1,26 @@
+{
+  "name": "finance-tracker-and-analyzer",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Ayush Bijalwan",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index2.js",
+    "dev": "node index2.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "csv-parser": "^3.2.0",
+    "csv-writer": "^1.6.0",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-session": "^1.18.2",
+    "mongoose": "^9.0.2",
+    "multer": "^2.0.2",
+    "pdf-parse-new": "^2.0.0",
+    "pdf2pic": "^3.2.0"
+  }
+}
